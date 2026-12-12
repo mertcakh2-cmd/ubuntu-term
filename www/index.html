@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1d1b20">
+<title>Ubuntu Term</title>
+<style>
+:root{--fs:15px;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden}
+body{font:var(--fs)/1.4 ui-monospace,"SF Mono",Menlo,"JetBrains Mono","Roboto Mono","Ubuntu Mono",monospace;color:var(--fg);background:var(--bg)}
+body[data-theme=android]{--bg:#141218;--solid:#141218;--fg:#e6e0e9;--dim:#938f99;--bar:transparent;--key:#2b2930;--acc:#d0bcff;--sel:#4f378b}
+body[data-theme=macos]{--bg:rgba(24,26,34,.72);--solid:#1c1e26;--fg:#e8eaf0;--dim:#8a8fa0;--bar:rgba(255,255,255,.05);--key:rgba(255,255,255,.1);--acc:#0a84ff;--sel:rgba(10,132,255,.4)}
+body[data-theme=macos]:not(.native){--bg:#1c1e26}
+body[data-theme=ubuntu]{--bg:#300a24;--solid:#300a24;--fg:#eeeeec;--dim:#b09aa8;--bar:#2c001e;--key:#4a1a3c;--acc:#e95420;--sel:rgba(233,84,32,.4)}
+#app{display:flex;flex-direction:column;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#bar{flex:none;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;min-height:56px;padding:0 14px;background:var(--bar);-webkit-app-region:drag;user-select:none}
+#bar button{-webkit-app-region:no-drag}
+.title{min-width:0}
+#ttl{font:600 15px/1.25 system-ui,-apple-system,Roboto,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sub{display:none;font:12px/1.25 system-ui,Roboto,sans-serif;color:var(--dim)}
+.avatar,.lights,.gnome{display:none}
+.avatar{width:38px;height:38px;border-radius:13px;place-items:center;background:var(--acc);color:#1d1b20;font:800 15px ui-monospace,monospace}
+.lights{gap:8px}.lights i{width:12px;height:12px;border-radius:50%}
+.lights i:nth-child(1){background:#ff5f57}.lights i:nth-child(2){background:#febc2e}.lights i:nth-child(3){background:#28c840}
+.gnome{gap:8px}.gnome i{width:18px;height:18px;border-radius:50%;background:#5b3a52}.gnome i.x{background:var(--acc)}
+#right{display:flex;align-items:center;gap:10px}
+#themeBtn{width:36px;height:36px;border:0;border-radius:50%;background:var(--key);color:var(--fg);font-size:17px}
+body[data-theme=android] .avatar{display:grid}
+body[data-theme=android] #sub{display:block}
+body[data-theme=android] #bar{min-height:64px}
+body[data-theme=android] #term{margin:0 10px;border-radius:24px;background:#1d1b20}
+body[data-theme=macos]:not(.native) .lights{display:flex}
+body[data-theme=macos] #bar{min-height:52px;border-bottom:1px solid rgba(255,255,255,.07)}
+body.native[data-theme=macos] #left{width:70px}
+body[data-theme=macos] .title,body[data-theme=ubuntu] .title{text-align:center}
+body[data-theme=ubuntu] .gnome{display:flex}
+body[data-theme=ubuntu] #bar{min-height:46px;border-bottom:1px solid #000}
+#term{flex:1;min-height:0;overflow-y:auto;padding:10px 14px 8px;cursor:text}
+#out{margin:0;font:inherit;white-space:pre-wrap;word-break:break-word;user-select:text;-webkit-user-select:text}
+#line{display:flex;align-items:baseline}
+#ps1{flex:none;white-space:pre}
+#in{flex:1;min-width:0;border:0;outline:0;padding:0;background:transparent;color:inherit;font:inherit;caret-color:var(--acc)}
+.busy #line{opacity:0}
+::selection{background:var(--sel)}
+#term::-webkit-scrollbar{width:6px}#term::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:3px}
+#keys{flex:none;display:flex;gap:6px;padding:8px 10px;overflow-x:auto;background:var(--bar);scrollbar-width:none}
+#keys::-webkit-scrollbar{display:none}
+#keys button{flex:1 0 auto;min-width:46px;height:40px;border:0;border-radius:14px;background:var(--key);color:var(--fg);font:600 14px system-ui,Roboto,sans-serif}
+#keys button.on,#keys button:active{background:var(--acc);color:#1d1b20}
+body[data-theme=macos] #keys button{border-radius:9px}
+body[data-theme=ubuntu] #keys button{border-radius:6px}
+body.native #keys{display:none}
+#ed{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;background:var(--solid);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#ed .edbar{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--key);font:600 14px system-ui,Roboto,sans-serif}
+#ed button{margin-left:8px;border:0;border-radius:10px;padding:8px 14px;background:var(--acc);color:#1d1b20;font:600 14px system-ui,Roboto,sans-serif}
+#ed textarea{flex:1;border:0;outline:0;resize:none;padding:14px;background:transparent;color:var(--fg);font:inherit}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="bar">
+    <div id="left"><div class="lights"><i></i><i></i><i></i></div><div class="avatar">&gt;_</div></div>
+    <div class="title"><div id="ttl">ubuntu@ubuntu-term: ~</div><div id="sub">Ubuntu 24.04 LTS · bash</div></div>
+    <div id="right"><button id="themeBtn" aria-label="Switch theme">◐</button><div class="gnome"><i></i><i></i><i class="x"></i></div></div>
+  </header>
+  <main id="term">
+    <pre id="out"></pre>
+    <div id="line"><span id="ps1"></span><input id="in" type="text" enterkeyhint="go" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="terminal input"></div>
+  </main>
+  <nav id="keys">
+    <button data-k="esc">ESC</button><button data-k="tab">TAB</button><button data-k="ctrl">CTRL</button>
+    <button data-k="up">↑</button><button data-k="down">↓</button><button data-k="left">←</button><button data-k="right">→</button>
+    <button data-i="/">/</button><button data-i="-">-</button><button data-i="|">|</button><button data-i="~">~</button><button data-i="$">$</button><button data-i=">">&gt;</button>
+  </nav>
+</div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const out=$('#out'),inp=$('#in'),term=$('#term'),ps1=$('#ps1'),ttl=$('#ttl'),appEl=$('#app');
+const native=window.native||null,UA=navigator.userAgent;
+const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const store={get(k,d){try{const v=localStorage.getItem('ut.'+k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem('ut.'+k,JSON.stringify(v))}catch{}}};
+const ABORT={};let aborted=false,busy=false,last=0,isRoot=false,atBol=true,cwd='/home/ubuntu',oldpwd='/home/ubuntu',ctrlOn=false;
+const T0=Date.now();
+const env=Object.assign(Object.create(null),{USER:'ubuntu',HOME:'/home/ubuntu',HOSTNAME:'ubuntu-term',SHELL:'/bin/bash',TERM:'xterm-256color',LANG:'en_US.UTF-8',PATH:'/usr/local/bin:/usr/bin:/bin'});
+const ARCH=native?(native.arch==='arm64'?'aarch64':'x86_64'):(/Android|aarch64|arm64/i.test(UA)?'aarch64':'x86_64');
+const PLAT=native?(native.platform==='darwin'?'macOS':native.platform):(/Android/i.test(UA)?'Android '+((UA.match(/Android ([\d.]+)/)||[])[1]||''):'Web');
+const THEMES=['android','macos','ubuntu'];
+let cur=store.get('theme',null)||(native?(native.platform==='darwin'?'macos':'ubuntu'):/Android/i.test(UA)?'android':'ubuntu');
+
+/* ---------- ANSI → HTML ---------- */
+const AC={30:'#2e3436',31:'#cc0000',32:'#4e9a06',33:'#c4a000',34:'#3465a4',35:'#75507b',36:'#06989a',37:'#d3d7cf',90:'#7f8a85',91:'#ef2929',92:'#8ae234',93:'#fce94f',94:'#729fcf',95:'#ad7fa8',96:'#34e2e2',97:'#eeeeec'};
+const x256=n=>{if(n<16)return AC[n<8?30+n:82+n];if(n<232){n-=16;const f=v=>v?55+v*40:0;return`rgb(${f(n/36|0)},${f((n/6|0)%6)},${f(n%6)})`}const g=8+(n-232)*10;return`rgb(${g},${g},${g})`};
+function ansi(s){
+  const p=esc(s).split(/\x1b\[([0-9;]*)m/);let fg='',b=false,o='';
+  for(let i=0;i<p.length;i++){
+    if(i%2===0){if(p[i])o+=(fg||b)?`<span style="${fg?'color:'+fg+';':''}${b?'font-weight:700':''}">${p[i]}</span>`:p[i]}
+    else{const a=p[i].split(';').map(Number);for(let k=0;k<a.length;k++){const n=a[k];if(n===38&&a[k+1]===5){fg=x256(a[k+2]);k+=2}else if(!n){fg='';b=false}else if(n===1)b=true;else if(n===39)fg='';else if(AC[n])fg=AC[n]}}
+  }
+  return o;
+}
+
+/* ---------- output ---------- */
+let raf=0;
+const toBottom=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{term.scrollTop=term.scrollHeight})};
+const put=h=>{out.insertAdjacentHTML('beforeend',h);if(out.childNodes.length>4000)for(let i=0;i<800;i++)out.firstChild.remove();toBottom()};
+const print=s=>{if(!s)return;put(ansi(s));atBol=s.endsWith('\n')};
+const println=s=>print(s+'\n');
+const prompt=()=>cwd===env.HOME?'~':cwd.startsWith(env.HOME+'/')?'~'+cwd.slice(env.HOME.length):cwd;
+const ps1html=()=>`<span style="color:#8ae234;font-weight:700">${isRoot?'root':'ubuntu'}@ubuntu-term</span>:<span style="color:#729fcf;font-weight:700">${esc(prompt())}</span>${isRoot?'#':'$'} `;
+const refresh=()=>{ps1.innerHTML=ps1html();ttl.textContent=`${isRoot?'root':'ubuntu'}@ubuntu-term: ${prompt()}`};
+const echoLine=l=>{if(!atBol)print('\n');put(ps1html()+esc(l)+'\n');atBol=true};
+
+/* ---------- virtual filesystem ---------- */
+const D=c=>({t:'d',c:c||{},m:Date.now()}),F=d=>({t:'f',d,m:Date.now()});
+const OSREL='PRETTY_NAME="Ubuntu 24.04 LTS"\nNAME="Ubuntu"\nVERSION_ID="24.04"\nVERSION="24.04 LTS (Noble Numbat)"\nID=ubuntu\nID_LIKE=debian\nHOME_URL="https://www.ubuntu.com/"\n';
+function seed(){return D({
+  home:D({ubuntu:D({'README.md':F('# Ubuntu Term\n\nTry: neofetch, tree, nano notes.txt, apt install cmatrix\n'),'.bashrc':F('# ~/.bashrc\n'),projects:D({'hello.js':F('console.log("hello from ubuntu-term")\n')}),Documents:D(),Downloads:D()})}),
+  etc:D({hostname:F('ubuntu-term\n'),'os-release':F(OSREL),motd:F('Welcome to Ubuntu 24.04 LTS\n')}),
+  usr:D({bin:D(),local:D({bin:D()}),share:D()}),bin:D(),tmp:D(),var:D({log:D()}),root:D(),opt:D()})}
+let FS=store.get('fs',null);if(!FS||FS.t!=='d')FS=seed();
+const save=()=>store.set('fs',FS);
+function norm(p){const parts=[];for(const s of(p.startsWith('/')?p:cwd+'/'+p).split('/')){if(!s||s==='.')continue;if(s==='..')parts.pop();else parts.push(s)}return'/'+parts.join('/')}
+function get(p){let n=FS;for(const s of norm(p).split('/').filter(Boolean)){if(n.t!=='d'||!has(n.c,s))return null;n=n.c[s]}return n}
+function split(p){const a=norm(p),i=a.lastIndexOf('/');return[a.slice(0,i)||'/',a.slice(i+1)]}
+function mkp(p){let n=FS;for(const s of norm(p).split('/').filter(Boolean)){if(!has(n.c,s))n.c[s]=D();n=n.c[s];if(n.t!=='d')return null}return n}
+function writeFile(path,data,app){const[p,n]=split(path);const pn=get(p);if(!pn||pn.t!=='d'||!n)throw new Error(path+': No such file or directory');const ex=pn.c[n];if(ex&&ex.t==='d')throw new Error(path+': Is a directory');pn.c[n]=F((app&&ex?ex.d:'')+data);save()}
+function place(src,dst,move,rec,io,cmd){
+  const sn=get(src);if(!sn){io.e(`${cmd}: cannot stat '${src}': No such file or directory\n`);return 1}
+  if(sn.t==='d'&&!rec){io.e(`${cmd}: -r not specified; omitting directory '${src}'\n`);return 1}
+  let[dp,dn]=split(dst);const dnode=get(dst);
+  if(dnode&&dnode.t==='d'){dp=norm(dst);dn=split(src)[1]}
+  const pn=get(dp);if(!pn||pn.t!=='d'){io.e(`${cmd}: cannot create '${dst}': No such file or directory\n`);return 1}
+  pn.c[dn]=JSON.parse(JSON.stringify(sn));pn.c[dn].m=Date.now();
+  if(move&&norm(src)!==norm(dp+'/'+dn)){const[sp,sname]=split(src);delete get(sp).c[sname]}
+  return 0}
+
+/* ---------- helpers ---------- */
+const isFlag=x=>/^--?[A-Za-z][\w-]*$/.test(x);
+const flags=a=>a.filter(x=>/^-[A-Za-z]+$/.test(x)).join('').replace(/-/g,'');
+const pos=a=>a.filter(x=>!isFlag(x));
+const readIn=(P,io,c)=>{if(!P.length)return io.in??'';let s='';for(const f of P){const n=get(f);if(!n||n.t!=='f')io.e(`${c}: ${f}: ${n?'Is a directory':'No such file or directory'}\n`);else s+=n.d}return s};
+const lines=t=>{const L=t.split('\n');if(L[L.length-1]==='')L.pop();return L};
+const chk=()=>{if(aborted)throw ABORT};
+const nap=async ms=>{const e=Date.now()+ms;while(Date.now()<e){chk();await sleep(Math.max(0,Math.min(50,e-Date.now())))}chk()};
+const inst=()=>new Set(store.get('pkgs',['bash','coreutils','apt','nano','tree','neofetch']));
+const PKGS={git:'7.1 MB',curl:'1.6 MB',wget:'0.9 MB',vim:'1.9 MB',nano:'0.3 MB',python3:'24 MB',nodejs:'28 MB','openjdk-17-jdk':'68 MB',htop:'0.2 MB',tree:'0.1 MB',cmatrix:'0.1 MB',neofetch:'0.1 MB','build-essential':'18 MB'};
+const LT=['            .-/+oossssoo+/-.','        `:+ssssssssssssssssss+:`','      -+ssssssssssssssssssyyssss+-','    .ossssssssssssssssssdMMMNysssso.','   /ssssssssssshdmmNNmmyNMMMMhssssss/','  +ssssssssshmydMMMMMMMNddddyssssssss+',' /sssssssshNMMMyhhyyyyhmNMMMNhssssssss/','.ssssssssdMMMNhsssssssssshNMMMdssssssss.','+sssshhhyNMMNyssssssssssssyNMMMysssssss+','ossyNMMMNyMMhsssssssssssssshmmmhssssssso'];
+const LOGO=[...LT,...[...LT].reverse()];
+const OR='\x1b[1;38;5;202m',RS='\x1b[0m';
+
+/* ---------- commands ---------- */
+const CMDS={
+help(a,io){io.w(['\x1b[1;38;5;202mUbuntu Term\x1b[0m — Ubuntu 24.04 style shell','',' \x1b[1mfiles\x1b[0m   ls ll cd pwd cat tree mkdir touch rm rmdir cp mv nano head tail wc grep sort uniq tee',' \x1b[1msystem\x1b[0m  neofetch uname lsb_release date uptime whoami id env export history which sudo apt',' \x1b[1mfun\x1b[0m     cmatrix (sudo apt install cmatrix) · ping · js · theme · font · clear',native?' \x1b[1mreal\x1b[0m    host <cmd> = macOS shell · ubuntu <cmd> = real Ubuntu via Docker':null,' \x1b[1mshell\x1b[0m   |  >  >>  &&  ||  ;  $VAR  ~   Tab complete · ↑↓ history · Ctrl+C stop'].filter(x=>x!==null).join('\n')+'\n')},
+clear(){out.innerHTML='';atBol=true},
+echo(a,io){let nl=true,ee=false;while(a[0]&&/^-[neE]+$/.test(a[0])){const f=a.shift();if(f.includes('n'))nl=false;if(f.includes('e'))ee=true}let s=a.join(' ');if(ee)s=s.replace(/\\(e|033|x1b)/g,'\x1b').replace(/\\n/g,'\n').replace(/\\t/g,'\t');io.w(s+(nl?'\n':''))},
+pwd(a,io){io.w(cwd+'\n')},
+cd(a,io){const t=a[0]==='-'?oldpwd:(a[0]||env.HOME);const n=get(t);if(!n){io.e(`bash: cd: ${t}: No such file or directory\n`);return 1}if(n.t!=='d'){io.e(`bash: cd: ${t}: Not a directory\n`);return 1}oldpwd=cwd;cwd=norm(t);refresh()},
+ls(a,io){
+  const fl=flags(a),P=pos(a),T=P.length?P:['.'];let c=0;
+  const col=(k,v)=>io.tty&&v.t==='d'?`\x1b[1;34m${k}\x1b[0m`:k;
+  T.forEach((t,ti)=>{
+    const n=get(t);if(!n){io.e(`ls: cannot access '${t}': No such file or directory\n`);c=2;return}
+    if(T.length>1)io.w((ti?'\n':'')+t+':\n');
+    const E=n.t==='d'?Object.entries(n.c).filter(([k])=>fl.includes('a')||!k.startsWith('.')).sort((x,y)=>x[0].localeCompare(y[0])):[[t,n]];
+    if(fl.includes('l')){io.w(`total ${E.length*4}\n`);for(const[k,v]of E)io.w(`${v.t==='d'?'drwxr-xr-x':'-rw-r--r--'} 1 ubuntu ubuntu ${String(v.t==='d'?4096:v.d.length).padStart(5)} ${new Date(v.m).toLocaleString('en-US',{month:'short',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).replace(',','')} ${col(k,v)}\n`)}
+    else if(E.length)io.w(E.map(([k,v])=>col(k,v)).join('  ')+'\n')});
+  return c},
+cat(a,io){io.w(readIn(pos(a),io,'cat'))},
+tree(a,io){const r=a[0]||'.',n=get(r);if(!n||n.t!=='d'){io.e(`${r} [error opening dir]\n`);return 1}let d=0,f=0;const B=io.tty?'\x1b[1;34m':'',Z=io.tty?'\x1b[0m':'';io.w(B+r+Z+'\n');
+  const walk=(node,pre)=>{const ks=Object.keys(node.c).filter(k=>!k.startsWith('.')).sort();ks.forEach((k,i)=>{const c=node.c[k],l=i===ks.length-1;io.w(pre+(l?'└── ':'├── ')+(c.t==='d'?B+k+Z:k)+'\n');if(c.t==='d'){d++;walk(c,pre+(l?'    ':'│   '))}else f++})};
+  walk(n,'');io.w(`\n${d} directories, ${f} files\n`)},
+mkdir(a,io){const p=flags(a).includes('p');let c=0;for(const d of pos(a)){const[par,nm]=split(d);if(get(d)){if(!p){io.e(`mkdir: cannot create directory '${d}': File exists\n`);c=1}continue}if(p){mkp(d);continue}const pn=get(par);if(!pn||pn.t!=='d'){io.e(`mkdir: cannot create directory '${d}': No such file or directory\n`);c=1;continue}pn.c[nm]=D()}save();return c},
+touch(a,io){for(const f of pos(a)){const n=get(f);if(n){n.m=Date.now();continue}try{writeFile(f,'')}catch(e){io.e('touch: cannot touch '+e.message+'\n')}}save()},
+rm(a,io){const fl=flags(a);let c=0;for(const f of pos(a)){if(norm(f)==='/'){io.e("rm: it is dangerous to operate recursively on '/'\n");c=1;continue}const n=get(f);if(!n){if(!fl.includes('f')){io.e(`rm: cannot remove '${f}': No such file or directory\n`);c=1}continue}if(n.t==='d'&&!/[rR]/.test(fl)){io.e(`rm: cannot remove '${f}': Is a directory\n`);c=1;continue}const[p,nm]=split(f);delete get(p).c[nm]}if(!get(cwd))cwd='/';save();refresh();return c},
+rmdir(a,io){let c=0;for(const f of pos(a)){const n=get(f);if(!n){io.e(`rmdir: failed to remove '${f}': No such file or directory\n`);c=1}else if(n.t!=='d'){io.e(`rmdir: failed to remove '${f}': Not a directory\n`);c=1}else if(Object.keys(n.c).length){io.e(`rmdir: failed to remove '${f}': Directory not empty\n`);c=1}else{const[p,nm]=split(f);delete get(p).c[nm]}}save();return c},
+cp(a,io){const P=pos(a);if(P.length<2){io.e('cp: missing file operand\n');return 1}const d=P.pop();let c=0;for(const s of P)c|=place(s,d,false,/[rR]/.test(flags(a)),io,'cp');save();return c},
+mv(a,io){const P=pos(a);if(P.length<2){io.e('mv: missing file operand\n');return 1}const d=P.pop();let c=0;for(const s of P)c|=place(s,d,true,true,io,'mv');save();return c},
+head(a,io){return ht(a,io,false)},
+tail(a,io){return ht(a,io,true)},
+wc(a,io){const fl=flags(a),t=readIn(pos(a),io,'wc'),r=[];if(!fl||fl.includes('l'))r.push((t.match(/\n/g)||[]).length);if(!fl||fl.includes('w'))r.push(t.trim()?t.trim().split(/\s+/).length:0);if(!fl||fl.includes('c'))r.push(new Blob([t]).size);io.w(r.join(' ')+'\n')},
+grep(a,io){const fl=flags(a),P=pos(a),pat=P.shift();if(pat==null){io.e('usage: grep [-invc] pattern [file...]\n');return 2}let re;try{re=new RegExp(pat,fl.includes('i')?'i':'')}catch{io.e('grep: invalid pattern\n');return 2}let hits=0;lines(readIn(P,io,'grep')).forEach((l,i)=>{if(re.test(l)!==fl.includes('v')){hits++;if(!fl.includes('c'))io.w((fl.includes('n')?`${i+1}:`:'')+l+'\n')}});if(fl.includes('c'))io.w(hits+'\n');return hits?0:1},
+sort(a,io){const f=flags(a);const L=lines(readIn(pos(a),io,'sort'));L.sort(f.includes('n')?(x,y)=>parseFloat(x)-parseFloat(y):(x,y)=>x<y?-1:x>y?1:0);if(f.includes('r'))L.reverse();io.w(L.length?L.join('\n')+'\n':'')},
+uniq(a,io){const f=flags(a),r=[];for(const l of lines(readIn(pos(a),io,'uniq'))){if(r.length&&r[r.length-1][0]===l)r[r.length-1][1]++;else r.push([l,1])}io.w(r.map(([l,n])=>(f.includes('c')?String(n).padStart(7)+' ':'')+l).join('\n')+(r.length?'\n':''))},
+tee(a,io){const ap=flags(a).includes('a');for(const f of pos(a))writeFile(f,io.in??'',ap);io.w(io.in??'')},
+nano(a,io){
+  const f=a[0];if(!f){io.e('usage: nano <file>\n');return 1}
+  const ex=get(f);if(ex&&ex.t==='d'){io.e(`nano: ${f}: Is a directory\n`);return 1}
+  return new Promise(res=>{
+    const el=document.createElement('div');el.id='ed';
+    el.innerHTML=`<div class="edbar"><b>${esc(f)}</b><span><button data-k="s">Save &amp; close</button><button data-k="x">Cancel</button></span></div><textarea spellcheck="false" autocapitalize="off"></textarea>`;
+    const ta=el.querySelector('textarea');ta.value=ex?ex.d:'';document.body.appendChild(el);ta.focus();
+    const done=sv=>{if(sv){try{writeFile(f,ta.value)}catch(e){io.e('nano: '+e.message+'\n')}}el.remove();inp.focus();res(0)};
+    el.onclick=e=>{const k=e.target.dataset&&e.target.dataset.k;if(k==='s')done(true);if(k==='x')done(false)};
+    ta.onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='s'){e.preventDefault();done(true)}else if(e.key==='Escape')done(false)}})},
+whoami(a,io){io.w((isRoot?'root':'ubuntu')+'\n')},
+id(a,io){io.w(isRoot?'uid=0(root) gid=0(root) groups=0(root)\n':'uid=1000(ubuntu) gid=1000(ubuntu) groups=1000(ubuntu),27(sudo)\n')},
+hostname(a,io){io.w('ubuntu-term\n')},
+uname(a,io){const f=flags(a);io.w(f.includes('a')?`Linux ubuntu-term 6.8.0-ubuntu-term #1 SMP PREEMPT_DYNAMIC ${ARCH} GNU/Linux\n`:f.includes('r')?'6.8.0-ubuntu-term\n':f.includes('m')?ARCH+'\n':'Linux\n')},
+lsb_release(a,io){io.w('No LSB modules are available.\nDistributor ID:\tUbuntu\nDescription:\tUbuntu 24.04 LTS\nRelease:\t24.04\nCodename:\tnoble\n')},
+date(a,io){io.w(new Date().toUTCString().replace('GMT','UTC')+'\n')},
+uptime(a,io){const m=Math.floor((Date.now()-T0)/60000);io.w(` ${new Date().toTimeString().slice(0,8)} up ${m} min,  1 user,  load average: 0.08, 0.03, 0.01\n`)},
+env(a,io){io.w(Object.entries(env).map(([k,v])=>`${k}=${v}`).join('\n')+'\n')},
+export(a,io){if(!a.length)return CMDS.env([],io);for(const x of a){const i=x.indexOf('=');if(i>0)env[x.slice(0,i)]=x.slice(i+1)}},
+history(a,io){hist.forEach((h,i)=>io.w(`${String(i+1).padStart(5)}  ${h}\n`))},
+which(a,io){let c=0;for(const n of a){if(has(CMDS,n))io.w(`/usr/bin/${n}\n`);else c=1}return c},
+sleep(a){return nap((+a[0]||0)*1000)},
+true:()=>0,
+false:()=>1,
+async exit(a,io){io.w('logout\n');await nap(400);out.innerHTML='';atBol=true;cwd=env.HOME;isRoot=false;refresh();banner()},
+async sudo(a,io){if(!a.length){io.e('usage: sudo command\n');return 1}if(!has(CMDS,a[0])){io.e(`sudo: ${a[0]}: command not found\n`);return 1}const was=isRoot;isRoot=true;try{return await CMDS[a[0]](a.slice(1),io)}finally{isRoot=was}},
+async apt(a,io){
+  const sub=pos(a)[0],names=pos(a).slice(1);
+  if(['update','install','upgrade','full-upgrade','remove','autoremove'].includes(sub)&&!isRoot){io.e('E: Could not open lock file /var/lib/dpkg/lock-frontend - open (13: Permission denied)\nE: Unable to acquire the dpkg frontend lock (/var/lib/dpkg/lock-frontend), are you root?\n');return 100}
+  const s=inst();
+  if(sub==='update'){for(const u of['Hit:1 http://archive.ubuntu.com/ubuntu noble InRelease','Get:2 http://archive.ubuntu.com/ubuntu noble-updates InRelease [126 kB]','Get:3 http://security.ubuntu.com/ubuntu noble-security InRelease [126 kB]']){io.w(u+'\n');await nap(350)}io.w('Fetched 252 kB in 1s (252 kB/s)\nReading package lists... Done\nAll packages are up to date.\n');return 0}
+  if(['upgrade','full-upgrade','autoremove'].includes(sub)){io.w('Reading package lists... Done\nBuilding dependency tree... Done\n0 upgraded, 0 newly installed, 0 to remove and 0 not upgraded.\n');return 0}
+  if(sub==='install'||sub==='remove'){
+    if(!names.length){io.e('E: No packages specified\n');return 100}
+    io.w('Reading package lists... Done\nBuilding dependency tree... Done\n');
+    for(const n of names)if(!has(PKGS,n)){io.e(`E: Unable to locate package ${n}\n`);return 100}
+    for(const n of names){
+      if(sub==='install'){if(s.has(n)){io.w(`${n} is already the newest version.\n`);continue}io.w(`Get:1 http://archive.ubuntu.com/ubuntu noble/main ${n} [${PKGS[n]}]\n`);await nap(500);io.w(`Unpacking ${n} ...\nSetting up ${n} ...\n`);await nap(300);s.add(n)}
+      else{if(!s.has(n)){io.w(`Package '${n}' is not installed, so not removed\n`);continue}io.w(`Removing ${n} ...\n`);await nap(300);s.delete(n)}}
+    store.set('pkgs',[...s]);return 0}
+  if(sub==='list'){io.w([...s].sort().map(n=>`${n}/noble,now [installed]`).join('\n')+'\n');return 0}
+  if(sub==='search'){const q=names[0]||'';io.w(Object.keys(PKGS).filter(n=>n.includes(q)).map(n=>`${n}/noble ${s.has(n)?'[installed]':''}`).join('\n')+'\n');return 0}
+  io.w('apt 2.7.14 (ubuntu-term)\nUsage: apt [update|install|remove|upgrade|list|search] ...\n');return sub?100:0},
+neofetch(a,io){
+  const k=s=>`${OR}${s}${RS}`,u=isRoot?'root':'ubuntu',up=Math.floor((Date.now()-T0)/60000);
+  const info=[`${k(u)}@${k('ubuntu-term')}`,'-'.repeat(u.length+12),`${k('OS')}: Ubuntu 24.04 LTS ${ARCH}`,`${k('Host')}: ${PLAT}`,`${k('Kernel')}: 6.8.0-ubuntu-term`,`${k('Uptime')}: ${up} min`,`${k('Packages')}: ${inst().size} (dpkg)`,`${k('Shell')}: bash 5.2.21`,`${k('Terminal')}: ubuntu-term (${cur})`,`${k('CPU')}: ${navigator.hardwareConcurrency||'?'} cores`,`${k('Memory')}: ${navigator.deviceMemory?'>= '+navigator.deviceMemory+' GiB':'n/a'}`,'',[31,32,33,34,35,36,37].map(c=>`\x1b[${c}m███`).join('')+RS];
+  if(term.clientWidth>=820)LOGO.forEach((l,i)=>io.w(`${OR}${l.padEnd(44)}${RS}${info[i-4]??''}\n`));
+  else io.w(LOGO.map(l=>OR+l+RS).join('\n')+'\n'+info.join('\n')+'\n')},
+async cmatrix(a,io){
+  if(!inst().has('cmatrix')){io.e("Command 'cmatrix' not found, but can be installed with:\nsudo apt install cmatrix\n");return 127}
+  const cv=document.createElement('canvas');cv.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:50;background:#000';document.body.appendChild(cv);
+  const dpr=devicePixelRatio||1,W=cv.width=innerWidth*dpr,H=cv.height=innerHeight*dpr,g=cv.getContext('2d'),fs=16*dpr,cols=Math.ceil(W/fs),y=Array.from({length:cols},()=>Math.random()*-50);
+  const ch='ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄ0123456789ABCDEF';let stop=false;cv.onclick=()=>{stop=true};
+  g.fillStyle='#000';g.fillRect(0,0,W,H);
+  while(!stop&&!aborted){g.fillStyle='rgba(0,0,0,.08)';g.fillRect(0,0,W,H);g.font=fs+'px monospace';
+    for(let i=0;i<cols;i++){g.fillStyle='#8f8';g.fillText(ch[Math.random()*ch.length|0],i*fs,y[i]*fs);y[i]=y[i]*fs>H&&Math.random()>.975?0:y[i]+1}
+    await sleep(45)}
+  cv.remove()},
+async ping(a,io){const h=pos(a)[0];if(!h){io.e('usage: ping <host>\n');return 2}io.w(`PING ${h} (HTTPS round-trip)\n`);for(let i=1;i<=4;i++){chk();const t=performance.now();try{await fetch('https://'+h+'/?'+Math.random(),{mode:'no-cors',cache:'no-store'});io.w(`reply from ${h}: seq=${i} time=${(performance.now()-t).toFixed(1)} ms\n`)}catch{io.w(`seq=${i} request failed\n`)}await nap(500)}},
+js(a,io){const c=a.join(' ');if(!c){io.e('usage: js <expression>\n');return 2}try{const r=(0,eval)(c);io.w((typeof r==='string'?r:JSON.stringify(r,null,2)??String(r))+'\n')}catch(e){io.e('js: '+e.message+'\n');return 1}},
+theme(a,io){const t=a[0];if(!THEMES.includes(t)){io.w(`usage: theme <${THEMES.join('|')}>  (now: ${cur})\n`);return t?1:0}setTheme(t)},
+font(a,io){let n=parseInt(getComputedStyle(document.documentElement).getPropertyValue('--fs'))||15;const v=a[0];if(v==='+')n++;else if(v==='-')n--;else if(+v)n=+v;else{io.w(`font size: ${n}px  (usage: font + | - | <px>)\n`);return}n=Math.max(9,Math.min(32,n));document.documentElement.style.setProperty('--fs',n+'px');store.set('fs',n)},
+async host(a,io){if(!native){io.e('host: macOS app only\n');return 1}const r=await native.run(a.join(' '));io.w(r.out);if(r.err)io.e(r.err);return r.code},
+async ubuntu(a,io){if(!native){io.e('ubuntu: macOS app only (needs Docker)\n');return 1}if(!a.length){io.e('usage: ubuntu <command>  (runs in a real ubuntu:24.04 container)\n');return 1}const r=await native.ubuntu(a.join(' '));io.w(r.out);if(/ENOENT/.test(r.err)){io.e('ubuntu: Docker not found. Install Docker Desktop or Colima.\n');return 127}if(r.err)io.e(r.err);return r.code}
+};
+function ht(a,io,tail){let n=10;const P=[];for(let i=0;i<a.length;i++){if(a[i]==='-n')n=+a[++i]||10;else if(/^-\d+$/.test(a[i]))n=-a[i];else P.push(a[i])}const L=lines(readIn(P,io,tail?'tail':'head'));const r=tail?L.slice(-n):L.slice(0,n);io.w(r.length?r.join('\n')+'\n':'')}
+Object.assign(CMDS,{'apt-get':CMDS.apt,ll:(a,io)=>CMDS.ls(['-l',...a],io),vi:CMDS.nano,vim:CMDS.nano,dir:CMDS.ls,cls:CMDS.clear,node:(a,io)=>CMDS.js(a[0]==='-e'?a.slice(1):a,io)});
+
+/* ---------- parser / runner ---------- */
+function readVar(s,i){const r=s.slice(i+1);let m;
+  if((m=r.match(/^\{(\w+)\}/)))return{v:env[m[1]]??'',i:i+m[0].length};
+  if(r[0]==='?')return{v:String(last),i:i+1};
+  if((m=r.match(/^[A-Za-z_]\w*/)))return{v:env[m[0]]??'',i:i+m[0].length};
+  return{v:'$',i}}
+function tokenize(s){const T=[];let cur='',has_=false,q=null;const flush=()=>{if(has_)T.push({w:cur});cur='';has_=false};
+  for(let i=0;i<s.length;i++){const c=s[i];
+    if(q){if(c===q)q=null;else if(q==='"'&&c==='$'){const r=readVar(s,i);cur+=r.v;i=r.i}else if(q==='"'&&c==='\\'&&i+1<s.length)cur+=s[++i];else cur+=c;continue}
+    if(c==='"'||c==="'"){q=c;has_=true}
+    else if(c==='\\'&&i+1<s.length){cur+=s[++i];has_=true}
+    else if(c==='$'){const r=readVar(s,i);cur+=r.v;i=r.i;if(r.v)has_=true}
+    else if(/\s/.test(c))flush();
+    else if('|&;>'.includes(c)){flush();let op=c;if('|&>'.includes(c)&&s[i+1]===c){op=c+c;i++}T.push({op})}
+    else if(c==='~'&&!has_&&(i+1>=s.length||/[\s/]/.test(s[i+1]))){cur+=env.HOME;has_=true}
+    else if(c==='#'&&!has_)break;
+    else{cur+=c;has_=true}}
+  flush();return T}
+async function runStage(words,stdin,live){
+  const[name,...args]=words;let buf='';
+  const io={in:stdin,tty:live,w:s=>{if(live)print(s);else buf+=s},e:s=>print(s)};
+  if(/^[A-Za-z_]\w*=/.test(name)&&!args.length){const[k,...v]=name.split('=');env[k]=v.join('=');return{code:0,out:''}}
+  if(!has(CMDS,name)){print(`${name}: command not found\n`);return{code:127,out:''}}
+  let code=0;
+  try{code=(await CMDS[name](args,io))|0}catch(e){if(e===ABORT){print('^C\n');code=130}else{print(`${name}: ${e.message||e}\n`);code=1}}
+  return{code,out:buf}}
+async function pipeline(toks){
+  const stages=[[]];for(const t of toks){if(t.op==='|')stages.push([]);else stages[stages.length-1].push(t)}
+  let data=null,code=0;
+  for(let i=0;i<stages.length;i++){
+    const words=[],st=stages[i];let red=null;
+    for(let j=0;j<st.length;j++){const t=st[j];if(t.op==='>'||t.op==='>>'){red={app:t.op==='>>',file:st[++j]&&st[j].w}}else if(t.w!=null)words.push(t.w)}
+    if(!words.length)continue;
+    if(red&&!red.file){println("bash: syntax error near unexpected token 'newline'");return 2}
+    const r=await runStage(words,data,i===stages.length-1&&!red);
+    code=r.code;data=r.out;
+    if(red){try{writeFile(red.file,r.out,red.app)}catch(e){println('bash: '+e.message);code=1}data=''}
+    if(aborted)break}
+  return code}
+async function runLine(line){
+  const T=tokenize(line);if(!T.length)return;
+  const G=[];let cur=[],op=';';
+  for(const t of T){if(t.op&&[';','&&','||','&'].includes(t.op)){if(cur.length)G.push({op,toks:cur});cur=[];op=t.op==='&'?';':t.op}else cur.push(t)}
+  if(cur.length)G.push({op,toks:cur});
+  for(const g of G){if(aborted)break;if(g.op==='&&'&&last!==0)continue;if(g.op==='||'&&last===0)continue;last=await pipeline(g.toks)}}
+
+/* ---------- input ---------- */
+let hist=store.get('hist',[]);if(!Array.isArray(hist))hist=[];let hi=hist.length,draft='';
+async function submit(){
+  if(busy)return;
+  const line=inp.value;inp.value='';echoLine(line);
+  if(line.trim()&&hist[hist.length-1]!==line){hist.push(line);if(hist.length>300)hist.shift();store.set('hist',hist)}
+  hi=hist.length;busy=true;aborted=false;document.body.classList.add('busy');
+  try{await runLine(line)}catch(e){if(e!==ABORT)println('ubuntu-term: '+(e.message||e))}
+  busy=false;document.body.classList.remove('busy');refresh();toBottom();inp.focus()}
+function histNav(d){if(busy)return;if(hi===hist.length)draft=inp.value;hi=Math.max(0,Math.min(hist.length,hi+d));inp.value=hi===hist.length?draft:hist[hi];const n=inp.value.length;requestAnimationFrame(()=>inp.setSelectionRange(n,n))}
+function complete(){
+  const v=inp.value,at=inp.selectionStart,before=v.slice(0,at),after=v.slice(at);
+  const word=before.match(/\S*$/)[0],head=before.slice(0,before.length-word.length);
+  const first=!head.trim()||/[;&|]\s*$/.test(head);let c;
+  if(first&&!word.includes('/'))c=Object.keys(CMDS).filter(x=>x.startsWith(word)).sort();
+  else{const i=word.lastIndexOf('/'),dir=word.slice(0,i+1),base=word.slice(i+1),n=get(dir||'.');
+    c=n&&n.t==='d'?Object.keys(n.c).filter(k=>k.startsWith(base)&&(base||!k.startsWith('.'))).sort().map(k=>dir+k+(n.c[k].t==='d'?'/':'')):[]}
+  if(!c.length)return;
+  let rep;
+  if(c.length===1)rep=c[0]+(c[0].endsWith('/')?'':' ');
+  else{let p=c[0];for(const x of c)while(!x.startsWith(p))p=p.slice(0,-1);rep=p;if(p===word){echoLine(v);print(c.join('  ')+'\n');return}}
+  inp.value=head+rep+after;const np=(head+rep).length;inp.setSelectionRange(np,np)}
+function ctrl(k){
+  if(k==='c'){if(getSelection().toString())return false;if(busy)aborted=true;else{echoLine(inp.value+'^C');inp.value=''}return true}
+  if(k==='l'){CMDS.clear();return true}
+  if(k==='u'){inp.value='';return true}
+  if(k==='a'){inp.setSelectionRange(0,0);return true}
+  if(k==='e'){const n=inp.value.length;inp.setSelectionRange(n,n);return true}
+  return false}
+inp.addEventListener('keydown',e=>{
+  if(e.metaKey&&e.key==='k'){e.preventDefault();CMDS.clear();return}
+  if(e.ctrlKey&&!e.altKey&&!e.metaKey&&ctrl(e.key.toLowerCase())){e.preventDefault();return}
+  if(e.key==='Enter'){e.preventDefault();submit()}
+  else if(e.key==='Tab'){e.preventDefault();if(!busy)complete()}
+  else if(e.key==='ArrowUp'){e.preventDefault();histNav(-1)}
+  else if(e.key==='ArrowDown'){e.preventDefault();histNav(1)}});
+inp.addEventListener('input',e=>{
+  if(ctrlOn&&e.data){const k=e.data.toLowerCase(),p=inp.selectionStart;inp.setRangeText('',p-e.data.length,p,'end');ctrlOn=false;$('[data-k=ctrl]').classList.remove('on');ctrl(k);return}
+  if(busy)inp.value=''});
+const keys=$('#keys');
+keys.addEventListener('mousedown',e=>e.preventDefault());
+keys.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const k=b.dataset.k,ins=b.dataset.i;
+  if(k==='ctrl'){ctrlOn=!ctrlOn;b.classList.toggle('on',ctrlOn)}
+  else if(k==='esc')inp.value='';
+  else if(k==='tab'){if(!busy)complete()}
+  else if(k==='up')histNav(-1);else if(k==='down')histNav(1);
+  else if(k==='left'||k==='right'){const p=Math.max(0,inp.selectionStart+(k==='left'?-1:1));inp.setSelectionRange(p,p)}
+  else if(ins&&!busy)inp.setRangeText(ins,inp.selectionStart,inp.selectionEnd,'end');
+  inp.focus()});
+term.addEventListener('click',()=>{if(!getSelection().toString())inp.focus()});
+
+/* ---------- theme / layout / boot ---------- */
+function setTheme(t){cur=t;document.body.dataset.theme=t;store.set('theme',t);$('meta[name=theme-color]').content={android:'#1d1b20',macos:'#1e2029',ubuntu:'#2c001e'}[t]}
+$('#themeBtn').addEventListener('click',()=>{setTheme(THEMES[(THEMES.indexOf(cur)+1)%THEMES.length]);inp.focus()});
+const vv=window.visualViewport,fit=()=>{appEl.style.height=(vv?vv.height:innerHeight)+'px';toBottom()};
+if(vv)vv.addEventListener('resize',fit);addEventListener('resize',fit);fit();
+function banner(){print(`${OR}Ubuntu Term${RS} 24.04 LTS (GNU/Linux 6.8.0-ubuntu-term ${ARCH})\n * Type \x1b[1mhelp\x1b[0m · \x1b[1mneofetch\x1b[0m · \x1b[1mtheme macos|android|ubuntu\x1b[0m\n\n`)}
+const fs0=store.get('fs_size',null)||store.get('fs',null)&&store.get('fsz',null);
+const savedFs=store.get('fsz',null);if(savedFs)document.documentElement.style.setProperty('--fs',savedFs+'px');
+document.body.classList.toggle('native',!!native);setTheme(cur);refresh();banner();inp.focus();
+</script>
+</body>
+</html>

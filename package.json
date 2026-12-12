@@ -1,0 +1,33 @@
+{
+  "name": "ubuntu-term",
+  "version": "1.0.0",
+  "description": "Termux-style Ubuntu terminal for macOS and Android",
+  "author": "you",
+  "license": "MIT",
+  "main": "electron/main.js",
+  "scripts": { "start": "electron ." },
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/cli": "^6.2.0",
+    "@capacitor/core": "^6.2.0"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.ubuntuterm.app",
+    "productName": "Ubuntu Term",
+    "directories": { "output": "dist" },
+    "files": ["electron/**/*", "www/**/*", "package.json"],
+    "mac": {
+      "category": "public.app-category.developer-tools",
+      "icon": "build/icon.png",
+      "identity": null,
+      "target": [
+        { "target": "dmg", "arch": ["x64", "arm64"] },
+        { "target": "zip", "arch": ["x64", "arm64"] }
+      ]
+    }
+  }
+}
